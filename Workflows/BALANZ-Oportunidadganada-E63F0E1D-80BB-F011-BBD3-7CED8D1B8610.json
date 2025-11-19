@@ -1,0 +1,87 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_0691a"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedteams_50d89"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_row_is_added,_modified_or_deleted": {
+          "metadata": {
+            "operationMetadataId": "cc8f4356-2886-45fb-9a41-4e7f224bc16d"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "opportunity",
+              "subscriptionRequest/scope": 1,
+              "subscriptionRequest/filteringattributes": "msdyn_forecastcategory",
+              "subscriptionRequest/filterexpression": "msdyn_forecastcategory eq 100000005"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Publicar_tarjeta_en_un_chat_o_canal": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "44ba95c2-4833-4ac2-9f64-399d4181845f"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams",
+              "operationId": "PostCardToConversation",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {
+              "poster": "Flow bot",
+              "location": "Channel",
+              "body/recipient/groupId": "2846cdd2-5059-48e2-9e5f-c2e96eb95846",
+              "body/recipient/channelId": "19:wD3HPqdb87MRxchrHDuqM8WkhL2D1rRPDHwqauj2VbU1@thread.tacv2",
+              "body/messageBody": "{\n  \"$schema\": \"http://adaptivecards.io/schemas/adaptive-card.json\",\n  \"type\": \"AdaptiveCard\",\n  \"version\": \"1.5\",\n  \"body\": [\n    {\n      \"type\": \"ColumnSet\",\n      \"columns\": [\n        {\n          \"type\": \"Column\",\n          \"width\": \"auto\",\n          \"items\": [\n            {\n              \"type\": \"Image\",\n              \"url\": \"https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Office%20building/3D/office_building_3d.png\",\n              \"size\": \"Small\",\n              \"style\": \"Default\"\n            }\n          ]\n        },\n        {\n          \"type\": \"Column\",\n          \"width\": \"stretch\",\n          \"items\": [\n            {\n              \"type\": \"TextBlock\",\n              \"text\": \"BALANZ\",\n              \"weight\": \"Bolder\",\n              \"size\": \"ExtraLarge\",\n              \"color\": \"Accent\",\n              \"spacing\": \"None\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"Container\",\n      \"spacing\": \"Small\",\n      \"style\": \"accent\",\n      \"bleed\": true,\n      \"items\": [\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"OPORTUNIDAD GANADA\",\n          \"weight\": \"Bolder\",\n          \"size\": \"Small\",\n          \"color\": \"Light\",\n          \"spacing\": \"Small\",\n          \"horizontalAlignment\": \"Center\"\n        }\n      ]\n    },\n    {\n      \"type\": \"Container\",\n      \"spacing\": \"Medium\",\n      \"items\": [\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"@{triggerOutputs()?['body/name']}\",\n          \"weight\": \"Bolder\",\n          \"size\": \"Large\",\n          \"spacing\": \"Small\",\n          \"color\": \"Default\"\n        },\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"Información de nueva oportunidad ganada en el sistema\",\n          \"wrap\": true,\n          \"spacing\": \"Small\",\n          \"color\": \"Default\",\n          \"size\": \"Small\"\n        }\n      ]\n    },\n    {\n      \"type\": \"ActionSet\",\n      \"spacing\": \"Medium\",\n      \"actions\": [\n        {\n          \"type\": \"Action.OpenUrl\",\n          \"title\": \"Abrir en Dynamics 365\",\n          \"url\": \"https://your-organization.crm.dynamics.com/\",\n          \"style\": \"positive\"\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

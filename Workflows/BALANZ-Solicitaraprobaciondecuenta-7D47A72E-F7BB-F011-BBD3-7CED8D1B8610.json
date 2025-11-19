@@ -1,0 +1,183 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedteams_50d89"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_0691a"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_row_is_added,_modified_or_deleted": {
+          "metadata": {
+            "operationMetadataId": "89308861-1280-4f7c-8a7c-cd4a84427c47"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "opportunity",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "wemox_estadoaprobacion",
+              "subscriptionRequest/filterexpression": "wemox_estadoaprobacion eq 484400000"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Post_adaptive_card_and_wait_for_a_response": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "40df94a7-93fe-4eba-bb34-664e43247733"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams",
+              "operationId": "PostCardAndWaitForResponse",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {
+              "poster": "Flow bot",
+              "location": "Channel",
+              "body/body/messageBody": "{\"$schema\": \"http://adaptivecards.io/schemas/adaptive-card.json\",\n  \"type\": \"AdaptiveCard\",\n  \"version\": \"1.5\",\n  \"body\": [\n    {\n      \"type\": \"ColumnSet\",\n      \"columns\": [\n        {\n          \"type\": \"Column\",\n          \"width\": \"auto\",\n          \"items\": [\n            {\n              \"type\": \"Image\",\n              \"url\": \"https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Office%20building/3D/office_building_3d.png\",\n              \"size\": \"Small\",\n              \"style\": \"Default\"\n            }\n          ]\n        },\n        {\n          \"type\": \"Column\",\n          \"width\": \"stretch\",\n          \"items\": [\n            {\n              \"type\": \"TextBlock\",\n              \"text\": \"BALANZ\",\n              \"weight\": \"Bolder\",\n              \"size\": \"ExtraLarge\",\n              \"color\": \"Accent\",\n              \"spacing\": \"None\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"Container\",\n      \"spacing\": \"Small\",\n      \"style\": \"attention\",\n      \"bleed\": true,\n      \"items\": [\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"SOLICITUD DE APROBACIÓN DE CUENTA\",\n          \"weight\": \"Bolder\",\n          \"size\": \"Small\",\n          \"color\": \"Light\",\n          \"spacing\": \"Small\",\n          \"horizontalAlignment\": \"Center\"\n        }\n      ]\n    },\n    {\n      \"type\": \"Container\",\n      \"spacing\": \"Medium\",\n      \"items\": [\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"Detalles de la Solicitud\",\n          \"weight\": \"Bolder\",\n          \"size\": \"Medium\",\n          \"spacing\": \"Small\",\n          \"color\": \"Accent\"\n        },\n        {\n          \"type\": \"FactSet\",\n          \"spacing\": \"Medium\",\n          \"facts\": [\n            {\n              \"title\": \"Oportunidad:\",\n              \"value\": \"@{triggerOutputs()?['body/name']}\"\n            },\n            {\n              \"title\": \"Contacto:\",\n              \"value\": \"@{triggerOutputs()?['body/identifycustomercontacts']}\"\n            },\n            {\n              \"title\": \"Fecha envío solicitud:\",\n              \"value\": \"@{utcNow()}\"\n            }\n          ]\n        },\n        {\n          \"type\": \"TextBlock\",\n          \"wrap\": true,\n          \"spacing\": \"Small\",\n          \"color\": \"Default\",\n          \"size\": \"Small\"\n        }\n      ]\n    },\n    {\n      \"type\": \"ActionSet\",\n      \"spacing\": \"Medium\",\n      \"actions\": [\n        {\n          \"type\": \"Action.Submit\",\n          \"title\": \"✅ Aprobar\",\n          \"data\": {\n            \"action\": \"approve\",\n            \"requestId\": \"{{$root.requestId}}\",\n            \"approver\": \"{{$root.approver}}\"\n          },\n          \"style\": \"positive\"\n        },\n        {\n          \"type\": \"Action.Submit\",\n          \"title\": \"❌ Rechazar\",\n          \"data\": {\n            \"action\": \"reject\", \n            \"requestId\": \"{{$root.requestId}}\",\n            \"approver\": \"{{$root.approver}}\"\n          },\n          \"style\": \"destructive\"\n        }\n      ]\n    },\n    {\n      \"type\": \"TextBlock\",\n      \"text\": \"Esta solicitud requiere su revisión y aprobación.\",\n      \"size\": \"Small\",\n      \"color\": \"Default\",\n      \"horizontalAlignment\": \"Center\",\n      \"spacing\": \"Small\",\n      \"isSubtle\": true\n    }\n  ]\n}@{triggerOutputs()?['body/wemox_tipodecliente']}",
+              "body/body/updateMessage": "Muchas gracias por responder",
+              "body/body/recipient/groupId": "2846cdd2-5059-48e2-9e5f-c2e96eb95846",
+              "body/body/recipient/channelId": "19:d659846c0fc2480faddfa78e81ac0a7e@thread.tacv2"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Condición": {
+          "actions": {
+            "Update_a_row": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "2ab49cee-52a2-491a-8a12-4864bd278212"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "opportunities",
+                  "recordId": "@triggerOutputs()?['body/opportunityid']",
+                  "item/wemox_cuentaactivada": true,
+                  "item/wemox_estadoaprobacion": 484400001,
+                  "item/wemox_fechaaprobacion": "@utcNow()"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "Post_adaptive_card_and_wait_for_a_response": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Post_adaptive_card_and_wait_for_a_response_2": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "24785d78-5185-44ab-9460-27363325d0fb"
+                },
+                "type": "OpenApiConnectionWebhook",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_teams",
+                    "operationId": "PostCardAndWaitForResponse",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                  },
+                  "parameters": {
+                    "poster": "Flow bot",
+                    "location": "Channel",
+                    "body/body/messageBody": "{\n  \"$schema\": \"http://adaptivecards.io/schemas/adaptive-card.json\",\n  \"type\": \"AdaptiveCard\",\n  \"version\": \"1.5\",\n  \"body\": [\n    {\n      \"type\": \"ColumnSet\",\n      \"columns\": [\n        {\n          \"type\": \"Column\",\n          \"width\": \"auto\",\n          \"items\": [\n            {\n              \"type\": \"Image\",\n              \"url\": \"https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Office%20building/3D/office_building_3d.png\",\n              \"size\": \"Small\",\n              \"style\": \"Default\"\n            }\n          ]\n        },\n        {\n          \"type\": \"Column\",\n          \"width\": \"stretch\",\n          \"items\": [\n            {\n              \"type\": \"TextBlock\",\n              \"text\": \"BALANZ\",\n              \"weight\": \"Bolder\",\n              \"size\": \"ExtraLarge\",\n              \"color\": \"Accent\",\n              \"spacing\": \"None\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"Container\",\n      \"spacing\": \"Small\",\n      \"style\": \"attention\",\n      \"bleed\": true,\n      \"items\": [\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"MOTIVO DE RECHAZO\",\n          \"weight\": \"Bolder\",\n          \"size\": \"Small\",\n          \"color\": \"Light\",\n          \"spacing\": \"Small\",\n          \"horizontalAlignment\": \"Center\"\n        }\n      ]\n    },\n    {\n      \"type\": \"Container\",\n      \"spacing\": \"Medium\",\n      \"items\": [\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"Oportunidad: @{triggerOutputs()?['body/name']}\",\n          \"size\": \"Small\",\n          \"spacing\": \"Small\",\n          \"color\": \"Default\"\n        },\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"Por favor, especifique el motivo del rechazo:\",\n          \"wrap\": true,\n          \"spacing\": \"Medium\",\n          \"color\": \"Default\",\n          \"weight\": \"Bolder\"\n        },\n        {\n          \"type\": \"Input.Text\",\n          \"id\": \"rejectionReason\",\n          \"placeholder\": \"Describa el motivo del rechazo...\",\n          \"isMultiline\": true,\n          \"maxLength\": 500,\n          \"spacing\": \"Small\"\n        }\n      ]\n    },\n    {\n      \"type\": \"ActionSet\",\n      \"spacing\": \"Medium\",\n      \"actions\": [\n        {\n          \"type\": \"Action.Submit\",\n          \"title\": \"✅ Enviar Motivo\",\n          \"data\": {\n            \"action\": \"submitRejection\",\n            \"requestId\": \"{{$root.requestId}}\",\n            \"opportunity\": \"OP-2024-00125\"\n          },\n          \"style\": \"destructive\"\n        }\n      ]\n    },\n    {\n      \"type\": \"TextBlock\",\n      \"text\": \"_Esta información será enviada al solicitante y registrada en el sistema._\",\n      \"size\": \"Small\",\n      \"color\": \"Default\",\n      \"horizontalAlignment\": \"Center\",\n      \"spacing\": \"Small\",\n      \"isSubtle\": true\n    }\n  ]\n}",
+                    "body/body/updateMessage": "Se registro motivo de rechazo en Dynamics 365",
+                    "body/body/recipient/groupId": "2846cdd2-5059-48e2-9e5f-c2e96eb95846",
+                    "body/body/recipient/channelId": "19:d659846c0fc2480faddfa78e81ac0a7e@thread.tacv2"
+                  },
+                  "authentication": "@parameters('$authentication')"
+                }
+              },
+              "Update_a_row_2": {
+                "runAfter": {
+                  "Post_adaptive_card_and_wait_for_a_response_2": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "36f4c86c-a275-4e0c-ba11-35cadff4c9bb"
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_commondataserviceforapps",
+                    "operationId": "UpdateOnlyRecord",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                  },
+                  "parameters": {
+                    "entityName": "opportunities",
+                    "recordId": "@triggerOutputs()?['body/opportunityid']",
+                    "item/wemox_cuentaactivada": false,
+                    "item/wemox_estadoaprobacion": 484400002,
+                    "item/wemox_fecharechazo": "@utcNow()",
+                    "item/wemox_motivorechazo": "@outputs('Post_adaptive_card_and_wait_for_a_response_2')?['body/data/rejectionReason']"
+                  },
+                  "authentication": "@parameters('$authentication')"
+                }
+              }
+            }
+          },
+          "expression": {
+            "equals": [
+              "@outputs('Post_adaptive_card_and_wait_for_a_response')?['body/submitActionId']",
+              "✅ Aprobar"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b6efa064-1b19-41c2-808a-1dd3865cd61d"
+          },
+          "type": "If"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

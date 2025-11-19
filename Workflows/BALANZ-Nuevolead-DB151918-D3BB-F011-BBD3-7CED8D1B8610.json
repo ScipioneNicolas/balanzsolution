@@ -1,0 +1,85 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedteams_50d89"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_0691a"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_row_is_added,_modified_or_deleted": {
+          "metadata": {
+            "operationMetadataId": "9158177a-7931-4380-8a77-59fbd65410a0"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "lead",
+              "subscriptionRequest/scope": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Publicar_tarjeta_en_un_chat_o_canal": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "42f21660-58a4-49a7-9852-9401a9811cf4"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams",
+              "operationId": "PostCardToConversation",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {
+              "poster": "Flow bot",
+              "location": "Channel",
+              "body/recipient/groupId": "2846cdd2-5059-48e2-9e5f-c2e96eb95846",
+              "body/recipient/channelId": "19:baf7b9bf89124d0a80f559ce9021056b@thread.tacv2",
+              "body/messageBody": "{\n  \"$schema\": \"http://adaptivecards.io/schemas/adaptive-card.json\",\n  \"type\": \"AdaptiveCard\",\n  \"version\": \"1.5\",\n  \"body\": [\n    {\n      \"type\": \"ColumnSet\",\n      \"columns\": [\n        {\n          \"type\": \"Column\",\n          \"width\": \"auto\",\n          \"items\": [\n            {\n              \"type\": \"Image\",\n              \"url\": \"https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Office%20building/3D/office_building_3d.png\",\n              \"size\": \"Small\",\n              \"style\": \"Default\"\n            }\n          ]\n        },\n        {\n          \"type\": \"Column\",\n          \"width\": \"stretch\",\n          \"items\": [\n            {\n              \"type\": \"TextBlock\",\n              \"text\": \"BALANZ\",\n              \"weight\": \"Bolder\",\n              \"size\": \"ExtraLarge\",\n              \"color\": \"Accent\",\n              \"spacing\": \"None\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"type\": \"Container\",\n      \"spacing\": \"Small\",\n      \"style\": \"accent\",\n      \"bleed\": true,\n      \"items\": [\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"NUEVO LEAD\",\n          \"weight\": \"Bolder\",\n          \"size\": \"Small\",\n          \"color\": \"Light\",\n          \"spacing\": \"Small\",\n          \"horizontalAlignment\": \"Center\"\n        }\n      ]\n    },\n    {\n      \"type\": \"Container\",\n      \"spacing\": \"Medium\",\n      \"items\": [\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"@{triggerOutputs()?['body/subject']}\",\n          \"weight\": \"Bolder\",\n          \"size\": \"Large\",\n          \"spacing\": \"Small\",\n          \"color\": \"Default\"\n        },\n        {\n          \"type\": \"TextBlock\",\n          \"text\": \"Información de nuevo lead en el sistema\",\n          \"wrap\": true,\n          \"spacing\": \"Small\",\n          \"color\": \"Default\",\n          \"size\": \"Small\"\n        }\n      ]\n    },\n    {\n      \"type\": \"ActionSet\",\n      \"spacing\": \"Medium\",\n      \"actions\": [\n        {\n          \"type\": \"Action.OpenUrl\",\n          \"title\": \"Abrir en Dynamics 365\",\n          \"url\": \"https://your-organization.crm.dynamics.com/\",\n          \"style\": \"positive\"\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}
